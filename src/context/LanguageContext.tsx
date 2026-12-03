@@ -118,7 +118,7 @@ const TRANSLATIONS = {
     about_bio_kw_business: "negocio",
     about_bio_outro: ".",
     about_bio_second:
-      "Cuento con formación en Desarrollo de Software y soy diplomada en Diseño Multimedial y Ciberseguridad. En 2024 fui subcampeona nacional en las Olimpíadas de Informática con mi equipo y, desde entonces, he liderado y desarrollado +10 proyectos que integran programación full-stack, seguridad informática y visión de producto.",
+      "Cuento con formación en Desarrollo de Software y soy diplomada en Diseño Multimedial y diplomada en Ciberseguridad. En 2024 fui subcampeona nacional en las Olimpíadas de Informática con mi equipo y, desde entonces, he liderado y desarrollado +10 proyectos que integran programación full-stack, seguridad informática y visión de producto.",
     about_bio:
       "Soy Jos. Diseñadora de productos digitales y desarrolladora de software con 3 años de experiencia. Mi trabajo combina ingeniería, diseño y estrategia de negocio.\n\nCuento con formación en Desarrollo de Software y soy diplomada en Diseño Multimedial y Ciberseguridad. En 2024 fui subcampeona nacional en las Olimpíadas de Informática con mi equipo y, desde entonces, he liderado y desarrollado +10 proyectos que integran programación full-stack, seguridad informática y visión de producto.",
     about_cta: "hablemos",

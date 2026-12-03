@@ -11,6 +11,8 @@ interface ResumeModalProps {
   onClose: () => void;
 }
 
+const CLOSE_ANIMATION_MS = 650;
+
 /**
  * Minimal preview dialog: the A4 sheet, a close control in the left corner and
  * a download control in the right corner. The same sheet is printed at 1:1 and
@@ -22,11 +24,53 @@ export function ResumeModal({ onClose }: ResumeModalProps) {
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const pointerDownInsideRef = useRef(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const closedRef = useRef(false);
 
   const [scale, setScale] = useState(0.62);
   const [downloadState, setDownloadState] = useState<DownloadState>("idle");
+  const [isClosing, setIsClosing] = useState(false);
+
+  const finishClose = useCallback(() => {
+    if (closedRef.current) return;
+    closedRef.current = true;
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    onClose();
+  }, [onClose]);
+
+  const handleClose = useCallback(() => {
+    if (isClosing || closedRef.current) return;
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+      finishClose();
+      return;
+    }
+
+    setIsClosing(true);
+    closeTimerRef.current = window.setTimeout(
+      finishClose,
+      CLOSE_ANIMATION_MS + 60,
+    );
+  }, [finishClose, isClosing]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
 
   /* ── Fit the sheet inside the padded viewport ── */
   useEffect(() => {
@@ -80,7 +124,7 @@ export function ResumeModal({ onClose }: ResumeModalProps) {
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        handleClose();
         return;
       }
 
@@ -103,7 +147,55 @@ export function ResumeModal({ onClose }: ResumeModalProps) {
         first.focus();
       }
     },
-    [onClose],
+    [handleClose],
+  );
+
+  const isOutsideCanvas = useCallback((target: EventTarget | null) => {
+    return (
+      target instanceof Node &&
+      canvasRef.current !== null &&
+      !canvasRef.current.contains(target)
+    );
+  }, []);
+
+  const handleViewportPointerDown = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      pointerDownInsideRef.current = !isOutsideCanvas(event.target);
+    },
+    [isOutsideCanvas],
+  );
+
+  const handleViewportClick = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      if (pointerDownInsideRef.current) {
+        pointerDownInsideRef.current = false;
+        return;
+      }
+      if (!isOutsideCanvas(event.target)) return;
+
+      const viewport = viewportRef.current;
+      if (viewport) {
+        const rect = viewport.getBoundingClientRect();
+        if (
+          event.clientX > rect.left + viewport.clientWidth ||
+          event.clientY > rect.top + viewport.clientHeight
+        ) {
+          return;
+        }
+      }
+
+      handleClose();
+    },
+    [handleClose, isOutsideCanvas],
+  );
+
+  const handleBackdropAnimationEnd = useCallback(
+    (event: React.AnimationEvent<HTMLDivElement>) => {
+      if (isClosing && event.animationName === "resume-backdrop-out") {
+        finishClose();
+      }
+    },
+    [finishClose, isClosing],
   );
 
   const handleDownload = useCallback(async () => {
@@ -133,7 +225,7 @@ export function ResumeModal({ onClose }: ResumeModalProps) {
     <>
       <div
         ref={dialogRef}
-        className="resume-modal"
+        className={`resume-modal${isClosing ? " resume-modal--closing" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label={t("resume_aria")}
@@ -141,7 +233,8 @@ export function ResumeModal({ onClose }: ResumeModalProps) {
       >
         <div
           className="resume-modal__backdrop"
-          onClick={onClose}
+          onClick={handleClose}
+          onAnimationEnd={handleBackdropAnimationEnd}
           aria-hidden="true"
         />
 
@@ -150,7 +243,7 @@ export function ResumeModal({ onClose }: ResumeModalProps) {
             ref={closeRef}
             type="button"
             className="resume-modal__close"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label={t("resume_close")}
           >
             <span className="resume-modal__bracket">[</span>
@@ -180,8 +273,14 @@ export function ResumeModal({ onClose }: ResumeModalProps) {
           </button>
         </div>
 
-        <div className="resume-modal__viewport" ref={viewportRef}>
+        <div
+          className="resume-modal__viewport"
+          ref={viewportRef}
+          onPointerDown={handleViewportPointerDown}
+          onClick={handleViewportClick}
+        >
           <div
+            ref={canvasRef}
             className="resume-modal__canvas"
             style={{
               width: `${A4_WIDTH_PX * scale}px`,

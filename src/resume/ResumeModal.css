@@ -7,7 +7,7 @@
   inset: 0;
   z-index: 100020;
   font-family: var(--font-family-secondary, "Roboto Mono", monospace);
-  animation: resume-modal-fade 0.32s ease both;
+  animation: resume-modal-fade 0.2s ease both;
 }
 
 .resume-modal__backdrop {
@@ -90,6 +90,7 @@
   display: flex;
   overflow: auto;
   overscroll-behavior: contain;
+  cursor: pointer;
   padding: clamp(56px, 7vh, 84px) clamp(16px, 2.2vw, 28px)
     clamp(24px, 3vh, 36px);
   scrollbar-width: thin;
@@ -111,10 +112,11 @@
   flex: 0 0 auto;
   margin: auto;
   background: #ffffff;
+  cursor: default;
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.18),
     0 32px 90px rgba(0, 0, 0, 0.55);
-  animation: resume-sheet-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: resume-sheet-in 0.8s cubic-bezier(0.87, 0, 0.13, 1) both;
 }
 
 .resume-modal__scale {
@@ -148,6 +150,30 @@
 
 /* ── Motion ──────────────────────────────────────────────────────────── */
 
+.resume-modal--closing {
+  animation: none;
+  pointer-events: none;
+}
+
+.resume-modal--closing .resume-modal__backdrop {
+  will-change: opacity;
+  animation: resume-backdrop-out 0.3s ease 0.35s both;
+}
+
+.resume-modal--closing .resume-modal__chrome {
+  will-change: transform, opacity;
+  animation: resume-chrome-out 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.resume-modal--closing .resume-modal__canvas {
+  will-change: transform, clip-path;
+  animation: resume-sheet-out 0.65s cubic-bezier(0.87, 0, 0.13, 1) both;
+}
+
+.resume-modal--closing .resume-modal__error {
+  animation: resume-backdrop-out 0.2s ease both;
+}
+
 @keyframes resume-modal-fade {
   from {
     opacity: 0;
@@ -159,18 +185,53 @@
 
 @keyframes resume-sheet-in {
   from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.985);
+    transform: translateY(-28px) scale(0.96);
+    clip-path: inset(0% 0% 100% 0%);
   }
   to {
-    opacity: 1;
     transform: translateY(0) scale(1);
+    clip-path: inset(0% 0% 0% 0%);
+  }
+}
+
+@keyframes resume-sheet-out {
+  from {
+    transform: translateY(0) scale(1);
+    clip-path: inset(0% 0% 0% 0%);
+  }
+  to {
+    transform: translateY(-28px) scale(0.96);
+    clip-path: inset(0% 0% 100% 0%);
+  }
+}
+
+@keyframes resume-chrome-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes resume-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .resume-modal,
-  .resume-modal__canvas {
+  .resume-modal__canvas,
+  .resume-modal--closing .resume-modal__backdrop,
+  .resume-modal--closing .resume-modal__chrome,
+  .resume-modal--closing .resume-modal__canvas,
+  .resume-modal--closing .resume-modal__error {
     animation: none;
   }
 }

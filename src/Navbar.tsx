@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type Ref } from "react";
 import DecryptedText from "./DecryptedText";
 import { NAV_LINKS } from "./config/navLinks";
 import { DECRYPTED_NAV } from "./config/decryptedTextPresets";
@@ -7,6 +7,7 @@ import { useSectionNavigation } from "./hooks/useSectionNavigation";
 import "./Navbar.css";
 
 interface NavbarProps {
+  ref?: Ref<HTMLElement>;
   onAboutClick?: () => void;
   onResumeClick?: () => void;
 }
@@ -18,7 +19,7 @@ const NAV_TRANSLATION_KEYS: Record<string, "nav_work" | "nav_about" | "nav_resum
   resume: "nav_resume",
 };
 
-export function Navbar({ onAboutClick, onResumeClick }: NavbarProps) {
+export function Navbar({ ref, onAboutClick, onResumeClick }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const { lang, toggleLang, t } = useLang();
   const navigateToSection = useSectionNavigation();
@@ -31,6 +32,7 @@ export function Navbar({ onAboutClick, onResumeClick }: NavbarProps) {
 
   return (
     <nav
+      ref={ref}
       className={`navbar ${scrolled ? "navbar--scrolled" : ""}`}
       role="navigation"
       aria-label="Main navigation"
